@@ -26,10 +26,22 @@ public class ReservationRepository : IReservationRepository
         // Regla: Hay colisión si (ReservaExistente.Inicio < FinSolicitado) Y (ReservaExistente.Fin > InicioSolicitado)
         bool isOccupied = await _context.Reservations
             .AnyAsync(r => r.RoomId == roomId && 
-                           r.StartDate < end && 
-                           r.EndDate > start);
+                           r.CheckInDate < end &&
+                           r.CheckOutDate > start);
 
         // Si está ocupada, NO está disponible
         return !isOccupied;
+    }
+
+    public async Task AddAsync(Reservation reservation)
+    {
+        await _context.Reservations.AddAsync(reservation);
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<Reservation>> GetAllAsync()
+    {
+        return await _context.Reservations.ToListAsync();
     }
 }
