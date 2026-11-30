@@ -62,8 +62,15 @@ builder.Services.AddRateLimiter(options =>
     {
         opt.PermitLimit = 100;
         opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueLimit = 0;
+    });
+
+    options.AddFixedWindowLimiter("AuthLimit", opt =>
+    {
+        opt.PermitLimit = 3; // Límite brutal: 3 intentos
+        opt.Window = TimeSpan.FromSeconds(30); // Cada 30 segundos
         opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-        opt.QueueLimit = 0; // Se rechaza inmediatamente el excedente
+        opt.QueueLimit = 0; // Rechazo absoluto inmediato
     });
 });
 
