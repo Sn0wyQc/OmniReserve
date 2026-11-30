@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  # ... (Servicio de postgres previo)
+
+  redis:
+    image: redis:alpine
+    container_name: omnireserve-redis
+    ports:
+      - "6379:6379"
+    restart: always
