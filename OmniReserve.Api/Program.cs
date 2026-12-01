@@ -74,6 +74,19 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo 
+    { 
+        Title = "OmniReserve API", 
+        Version = "v1",
+        Description = "API del Hotel OmniReserve para la gestión de habitaciones y reservas."
+    });
+
+    var xmlFilename = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
+});
+
 app.UseHttpsRedirection();
 app.UseRouting();
 
