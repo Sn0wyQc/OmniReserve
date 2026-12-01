@@ -1,0 +1,31 @@
+name: OmniReserve Continuous Integration
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET 10 SDK
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Restore Dependencies
+      # Apuntar a la solución restaura todos los proyectos de la arquitectura (API, Application, Domain, Infrastructure, Tests)
+      run: dotnet restore OmniReserve.sln
+
+    - name: Build Solution
+      run: dotnet build OmniReserve.sln --no-restore -c Release
+
+    - name: Run Tests
+      # Ejecuta todas las pruebas (Unitarias e Integración) encontradas en la solución
+      run: dotnet test OmniReserve.sln --no-build -c Release --verbosity normal
