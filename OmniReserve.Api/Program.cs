@@ -1,6 +1,8 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -18,11 +20,22 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// 1. Obtener las cadenas de conexión (definidas en los Días 10 y 20)
+var pgConnectionString = builder.Configuration.GetConnectionString("OmniReserveDb");
+var redisConnectionString = builder.Configuration.GetConnectionString("RedisConnection");
+
 // Redis (cache distribuida). Debe registrarse ANTES de builder.Build().
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration.GetConnectionString("RedisConnection");
+    options.Configuration = redisConnectionString;
 });
+
+// 2. Configurar el pipeline de Health Checks
+builder.Services.AddHealthChecks()
+    .AddNpgSql(
+        connectionString: pgConnectionString!,
+        name: "OmniReserve_Postgres",
+        tags: new[] { "database", "sql" });
 
 // Rate limiting (también ANTES de builder.Build())
 builder.Services.AddRateLimiter(options =>
@@ -133,7 +146,15 @@ app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
+
+// 3. Mapear el endpoint de salida JSON
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    // Reemplaza la salida de texto plano con un documento JSON detallado
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.Run();
 
