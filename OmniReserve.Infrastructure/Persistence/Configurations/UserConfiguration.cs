@@ -10,31 +10,30 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.ToTable("Users");
+        builder.HasKey(user => user.Id);
 
-        builder.HasKey(u => u.Id);
-
-        builder.Property(u => u.Email)
+        builder.Property(user => user.Name)
             .IsRequired()
-            .HasMaxLength(100);
+            .HasMaxLength(150);
 
-        builder.Property(u => u.FirstName)
-            .IsRequired()
-            .HasMaxLength(75);
-
-        builder.Property(u => u.LastName)
-            .IsRequired()
-            .HasMaxLength(75);
-        
         builder.Property(user => user.Email)
-               .HasConversion(
-                   emailObj => emailObj.Value, 
-                   emailStr => new EmailAddress(emailStr) 
-               )
-               .HasColumnName("Email") 
-               .HasMaxLength(255)
-               .IsRequired();
+            .HasConversion(email => email.Value, value => new EmailAddress(value))
+            .HasColumnName("Email")
+            .HasMaxLength(255)
+            .IsRequired();
 
-        builder.HasIndex(user => user.Email)
-               .IsUnique();
+        builder.HasIndex(user => user.Email).IsUnique();
+
+        builder.Property(user => user.PasswordHash)
+            .IsRequired();
+
+        builder.Property(user => user.Role)
+            .IsRequired()
+            .HasMaxLength(30);
+
+        builder.HasMany(user => user.Reservations)
+            .WithOne(reservation => reservation.User)
+            .HasForeignKey(reservation => reservation.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

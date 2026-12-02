@@ -1,6 +1,11 @@
 ﻿using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Net.Http.Headers;
+using Microsoft.Extensions.DependencyInjection;
+using OmniReserve.Application.Common.Interfaces;
+using OmniReserve.Domain.Entities;
+using OmniReserve.Domain.ValueObjects;
 using Xunit;
 
 namespace OmniReserve.IntegrationTests;
@@ -13,6 +18,14 @@ public class RoomsControllerTests
         // 1. Arrange
         var factory = new OmniReserveWebApplicationFactory();
         var client = factory.CreateClient();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var jwtProvider = scope.ServiceProvider.GetRequiredService<IJwtProvider>();
+            var admin = new User("Admin", new EmailAddress("admin@omnireserve.test"), "test-hash");
+            admin.PromoteToAdmin();
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", jwtProvider.Generate(admin));
+        }
 
         // Construir el Request DTO coincidiendo con CreateRoomCommand (Día 04/05)
         var newRoom = new 

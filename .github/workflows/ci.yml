@@ -21,11 +21,11 @@ jobs:
 
     - name: Restore Dependencies
       # Apuntar a la solución restaura todos los proyectos de la arquitectura (API, Application, Domain, Infrastructure, Tests)
-      run: dotnet restore OmniReserve.sln
+      run: dotnet restore OmniReserve.slnx
 
     - name: Build Solution
-      run: dotnet build OmniReserve.sln --no-restore -c Release
+      run: dotnet build OmniReserve.slnx --no-restore -c Release
 
     - name: Run Tests
       # Ejecuta todas las pruebas (Unitarias e Integración) encontradas en la solución
-      run: dotnet test OmniReserve.sln --no-build -c Release --verbosity normal
+      run: dotnet test OmniReserve.slnx --no-build -c Release --verbosity normal

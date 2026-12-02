@@ -28,14 +28,14 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, string>
 
         if (user is null)
         {
-            throw new Exception("Credenciales inválidas.");
+            throw new UnauthorizedAccessException("Credenciales inválidas.");
         }
 
         bool isValidPassword = _passwordHasher.Verify(request.Password, user.PasswordHash);
 
         if (!isValidPassword)
         {
-            throw new Exception("Credenciales inválidas.");
+            throw new UnauthorizedAccessException("Credenciales inválidas.");
         }
 
         string token = _jwtProvider.Generate(user);

@@ -22,14 +22,14 @@ public class GetReservationDetailsQueryHandler : IRequestHandler<GetReservationD
 
         if (reservation is null)
         {
-            throw new Exception("Reservación no encontrada."); // Excepción base, luego veremos Middleware
+            throw new KeyNotFoundException("Reservación no encontrada.");
         }
 
         // Mapeo. Acceder a .User y .Room es seguro y no produce Problema N+1
         return new ReservationDetailsDto
         {
             Id = reservation.Id,
-            UserEmail = reservation.User.Email,
+            UserEmail = reservation.User.Email.Value,
             RoomNumber = reservation.Room.RoomNumber
         };
     }

@@ -51,18 +51,26 @@ public class GlobalExceptionHandlingMiddleware
             return;
         }
 
-        // 2. Manejo Genérico: Errores Graves / No controlados
-        var genericProblem = new ProblemDetails
+        var (status, title, detail) = exception switch
         {
-            Status = StatusCodes.Status500InternalServerError,
-            Title = "Error Interno del Servidor",
-            Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1",
-            Detail = "Ha ocurrido un error inesperado al procesar la solicitud."
+            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "No autorizado", "Las credenciales proporcionadas no son válidas."),
+            KeyNotFoundException => (StatusCodes.Status404NotFound, "No encontrado", exception.Message),
+            ArgumentException => (StatusCodes.Status400BadRequest, "Solicitud inválida", exception.Message),
+            InvalidOperationException => (StatusCodes.Status409Conflict, "Conflicto", exception.Message),
+            OmniReserve.Domain.DomainException => (StatusCodes.Status409Conflict, "Regla de negocio", exception.Message),
+            _ => (StatusCodes.Status500InternalServerError, "Error Interno del Servidor", "Ha ocurrido un error inesperado al procesar la solicitud.")
+        };
+
+        var problem = new ProblemDetails
+        {
+            Status = status,
+            Title = title,
+            Type = $"https://httpstatuses.com/{status}",
+            Detail = detail
         };
 
         context.Response.ContentType = "application/problem+json";
-        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-        
-        await context.Response.WriteAsync(JsonSerializer.Serialize(genericProblem));
+        context.Response.StatusCode = status;
+        await context.Response.WriteAsync(JsonSerializer.Serialize(problem));
     }
 }

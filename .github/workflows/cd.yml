@@ -27,4 +27,4 @@
           # IMPORTANTE: 'push: true' ordena subir la imagen, no solo compilarla localmente
           push: true
           # Reemplazar <usuario-github> por el nombre de la cuenta o la organización real
-          tags: ghcr.io/<usuario-github>/omnireserve-api:latest
+          tags: ghcr.io/${{ github.repository_owner }}/omnireserve-api:latest

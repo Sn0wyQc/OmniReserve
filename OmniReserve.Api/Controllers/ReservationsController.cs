@@ -6,7 +6,7 @@ using OmniReserve.Domain.Constants;
 using OmniReserve.Application.Reservations.Commands.CreateReservation;
 using OmniReserve.Application.Reservations.Queries.GetAllReservations;
 
-namespace OmniReserve.API.Controllers;
+namespace OmniReserve.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]

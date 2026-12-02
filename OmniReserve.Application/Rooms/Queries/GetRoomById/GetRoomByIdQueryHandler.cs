@@ -18,7 +18,7 @@ public class GetRoomByIdQueryHandler : IRequestHandler<GetRoomByIdQuery, RoomRes
         var room = await _roomRepository.GetByIdAsync(request.RoomId);
         
         if (room is null)
-            throw new Exception("Habitación no encontrada");
+            throw new KeyNotFoundException("Habitación no encontrada.");
 
         // 2. Mapear a DTO (Ocultar Entidad)
         var response = new RoomResponseDto(
